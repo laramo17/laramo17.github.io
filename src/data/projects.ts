@@ -4,6 +4,15 @@ import type { Project } from "./types";
 // Modifie ce fichier directement pour ajuster une description, une catégorie ou l'ordre.
 export const projects: Project[] = [
   {
+    title: "PostgreSQL haute disponibilité sur Kubernetes",
+    description:
+      "Base de données qui résiste aux pannes : 5 pannes provoquées et mesurées automatiquement. Après la perte du serveur principal, le service reprend en moins de 20 secondes, sans perdre d'écriture confirmée.",
+    category: "dev",
+    technologies: ["Kubernetes", "PostgreSQL", "Ansible", "Chaos Mesh", "GitHub Actions"],
+    githubUrl: "https://github.com/laramo17/kubernetes_portfolio",
+    featured: true,
+  },
+  {
     title: "Medi_MA",
     description:
       "SaaS de gestion pour pharmacies marocaines : suivi des stocks, des commandes et des fournisseurs pour plus de 9000 médicaments.",
