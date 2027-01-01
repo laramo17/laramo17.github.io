@@ -56,6 +56,15 @@ export const projects: Project[] = [
     featured: false,
   },
   {
+    title: "Memes generator",
+    description:
+      "Application web pour créer des memes : envoi d'une image, ajout de texte, galerie et partage.",
+    category: "dev",
+    technologies: ["Django", "Python", "Pillow"],
+    githubUrl: "https://github.com/laramo17/django-project",
+    featured: false,
+  },
+  {
     title: "SIEM Analytics",
     description:
       "Analyseur de logs pour détecter des comportements suspects (échecs d'authentification, anomalies) via une API et un tableau de bord.",
