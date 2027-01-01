@@ -8,7 +8,7 @@ export const projects: Project[] = [
     description:
       "SaaS de gestion pour pharmacies marocaines : suivi des stocks, des commandes et des fournisseurs pour plus de 9000 médicaments.",
     category: "dev",
-    technologies: ["Spring Boot", "React", "SQL"],
+    technologies: ["Spring Boot", "React", "MySQL"],
     githubUrl: "https://github.com/laramo17/Medi_MA",
     featured: true,
   },
@@ -49,7 +49,7 @@ export const projects: Project[] = [
   {
     title: "TicTacTrip API Test",
     description:
-      "API REST de justification de texte (80 caractères par ligne) avec authentification par token, déployée publiquement.",
+      "API REST de justification de texte (80 caractères par ligne) avec authentification par token.",
     category: "dev",
     technologies: ["Node.js", "TypeScript"],
     githubUrl: "https://github.com/laramo17/ticctac-Apitest",
@@ -60,7 +60,7 @@ export const projects: Project[] = [
     description:
       "Analyseur de logs pour détecter des comportements suspects (échecs d'authentification, anomalies) via une API et un tableau de bord.",
     category: "data",
-    technologies: ["Node.js", "Express", "Sequelize"],
+    technologies: ["Node.js", "Express", "React", "MySQL", "Sequelize"],
     githubUrl: "https://github.com/laramo17/Siem-analytics",
     featured: true,
   },
@@ -69,7 +69,7 @@ export const projects: Project[] = [
     description:
       "Pipeline de supervision d'une ligne de production automobile : détection d'anomalies (seuils et statistiques) en temps réel, alerting et dashboard web.",
     category: "data",
-    technologies: ["Python", "Dashboard temps réel"],
+    technologies: ["Python", "Pandas", "Streamlit"],
     githubUrl: "https://github.com/laramo17/Automation-project-in-the-automotive-industry",
     featured: true,
   },
