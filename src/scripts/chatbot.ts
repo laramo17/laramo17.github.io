@@ -38,7 +38,7 @@ const INTENT_WORDS: [Intent, string][] = [
   ],
   [
     "availability",
-    "alternan dispo quand rythme demarr commenc rentree recherch cherch contrat recrut 2026 2027",
+    "alternan cdi cdd opportunit dispo quand rythme demarr commenc rentree recherch cherch contrat recrut 2026 2027",
   ],
   [
     "mobility",
