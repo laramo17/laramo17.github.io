@@ -16,6 +16,6 @@ export const profile: ProfileData = {
     fr: "Mobile partout en France · Ouvert à l'Europe",
   },
   email: "elomar954@gmail.com",
-  linkedin: "https://www.linkedin.com/in/omar-zr-97a27b233/",
+  linkedin: "https://www.linkedin.com/in/omar-z-97a27b233/",
   github: "https://github.com/laramo17",
 };
