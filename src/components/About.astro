@@ -1,53 +1,50 @@
 ---
 import Icon from "./Icon.astro";
 import SectionTitle from "./SectionTitle.astro";
-import { experiences } from "../data/experience";
-import { projects } from "../data/projects";
+import { getContent } from "../data/content";
+
+const { experiences, projects, t } = getContent(Astro.currentLocale);
 
 const stats = [
   {
     value: `${experiences.length}`,
-    label: "Expériences professionnelles",
+    label: t.about.experiences,
     accent: "from-blue-500 to-blue-600",
   },
   {
     value: `${projects.length}`,
-    label: "Projets sur GitHub",
+    label: t.about.projects,
     accent: "from-indigo-500 to-violet-500",
   },
-  { value: "3", label: "Domaines : Dev, Data, IA & ML", accent: "from-cyan-500 to-teal-500" },
+  { value: "3", label: t.about.fields, accent: "from-cyan-500 to-teal-500" },
 ];
 ---
 
 <section id="a-propos" class="bg-[var(--color-bg-alt)] py-20 sm:py-28">
   <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
     <div>
-      <SectionTitle eyebrow="À propos" title="Construire, analyser, automatiser." />
+      <SectionTitle eyebrow={t.about.eyebrow} title={t.about.title} />
       <p class="reveal mt-6 text-lg leading-relaxed text-[var(--color-text-muted)]">
-        Des applications web en production aux pipelines de données, jusqu'aux modèles d'IA : j'ai
-        appris à livrer des solutions concrètes au fil de mes stages chez CGI, ALTEN ou au Ministère
-        de la Santé, et de mes projets personnels.
+        {t.about.intro}
       </p>
       <p class="reveal mt-4 text-lg leading-relaxed text-[var(--color-text-muted)]">
-        Je recherche une{" "}
-        <strong class="font-semibold text-[var(--color-text)]">
-          nouvelle opportunité en Développement, Data ou IA / ML
-        </strong>, pour rejoindre une équipe exigeante et avoir un impact réel dès les
-        premières semaines.
+        {t.about.goalStart}{" "}
+        <strong class="font-semibold text-[var(--color-text)]">{t.about.goal}</strong>
+        {t.about.goalEnd}
       </p>
 
       <ul class="reveal mt-8 flex flex-wrap gap-2 text-sm font-medium">
         <li class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[var(--color-text)] ring-1 ring-[var(--color-border)]">
           <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-          Disponible
+          {t.about.available}
         </li>
         <li class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[var(--color-text)] ring-1 ring-[var(--color-border)]">
           <Icon name="map-pin" class="h-4 w-4 text-[var(--color-accent)]" />
-          Mobilité : partout en France
+          {t.about.mobility}
         </li>
         <li class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[var(--color-text)] ring-1 ring-[var(--color-border)]">
           <Icon name="globe" class="h-4 w-4 text-[var(--color-accent-2)]" />
-          Ouvert aux opportunités en Europe
+          {t.about.europe}
         </li>
       </ul>
     </div>

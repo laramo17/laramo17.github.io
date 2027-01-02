@@ -31,13 +31,15 @@ npm run dev       # http://localhost:4321
 ## Structure des données
 
 Tout le contenu du site est séparé du code dans `src/data/`, pour pouvoir le mettre à jour sans
-toucher aux composants :
+toucher aux composants. Le site est en anglais (`/`) et en français (`/fr/`) : un texte à traduire s'écrit
+`{ en: "...", fr: "..." }`.
 
 - `profile.ts` — nom, titre, accroche, contact
 - `experience.ts` — expériences professionnelles (timeline)
 - `education.ts` — diplômes et certifications
 - `projects.ts` — projets GitHub (titre, catégorie, technologies, liens)
 - `skills.ts` — compétences groupées par catégorie
+- `ui.ts` — titres, boutons et menu
 - `types.ts` — types TypeScript partagés
 
 ### Ajouter / modifier un projet
@@ -47,8 +49,8 @@ toucher aux composants :
 
 ```ts
 {
-  title: "Mon projet",
-  description: "Description courte orientée impact.",
+  title: { en: "My project", fr: "Mon projet" },
+  description: { en: "Short description.", fr: "Description courte." },
   category: "dev", // "dev" | "data" | "ai-ml"
   technologies: ["React", "Node.js"],
   githubUrl: "https://github.com/laramo17/mon-projet",

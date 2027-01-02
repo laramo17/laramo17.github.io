@@ -1,13 +1,16 @@
 ---
 import Icon from "./Icon.astro";
-import { profile } from "../data/profile";
+import LanguageSwitch from "./LanguageSwitch.astro";
+import { getContent } from "../data/content";
+
+const { profile, t } = getContent(Astro.currentLocale);
 
 const navLinks = [
-  { href: "#accueil", label: "Accueil" },
-  { href: "#parcours", label: "Parcours" },
-  { href: "#projets", label: "Projets" },
-  { href: "#competences", label: "Compétences" },
-  { href: "#contact", label: "Contact" },
+  { href: "#accueil", label: t.nav.home },
+  { href: "#parcours", label: t.nav.experience },
+  { href: "#projets", label: t.nav.projects },
+  { href: "#competences", label: t.nav.skills },
+  { href: "#contact", label: t.nav.contact },
 ];
 ---
 
@@ -26,7 +29,7 @@ const navLinks = [
       {profile.name}
     </a>
 
-    <nav class="hidden md:flex items-center gap-8" aria-label="Navigation principale">
+    <nav class="hidden md:flex items-center gap-8" aria-label={t.nav.label}>
       {navLinks.map((link) => (
         <a
           href={link.href}
@@ -37,22 +40,25 @@ const navLinks = [
       ))}
     </nav>
 
-    <button
-      id="menu-toggle"
-      type="button"
-      class="md:hidden p-2 text-[var(--color-text)]"
-      aria-label="Ouvrir le menu"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-    >
-      <Icon name="menu" class="w-6 h-6" />
-    </button>
+    <div class="flex items-center gap-3">
+      <LanguageSwitch />
+      <button
+        id="menu-toggle"
+        type="button"
+        class="md:hidden p-2 text-[var(--color-text)]"
+        aria-label={t.nav.openMenu}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="menu" class="w-6 h-6" />
+      </button>
+    </div>
   </div>
 
   <nav
     id="mobile-menu"
     class="md:hidden hidden flex-col gap-1 border-t border-[var(--color-border)] bg-white px-4 py-3"
-    aria-label="Navigation mobile"
+    aria-label={t.nav.mobileLabel}
   >
     {navLinks.map((link) => (
       <a

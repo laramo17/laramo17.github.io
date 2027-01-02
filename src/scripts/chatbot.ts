@@ -31,7 +31,7 @@ interface Answer {
 
 // Mots-clés normalisés (minuscules, sans accents), séparés par des espaces. Un mot-clé de 3 lettres
 // ou moins doit correspondre exactement ; au-delà, il sert de préfixe. L'ordre départage les égalités.
-const INTENT_WORDS: [Intent, string][] = [
+const INTENT_WORDS_FR: [Intent, string][] = [
   [
     "contact",
     "contact joindre email mail courriel linkedin ecrire appel telephone numero rdv rendez entretien",
@@ -58,29 +58,56 @@ const INTENT_WORDS: [Intent, string][] = [
   ["thanks", "merci thank thx"],
 ];
 
+const INTENT_WORDS_EN: [Intent, string][] = [
+  ["contact", "contact reach email mail linkedin write call phone number meet interview message"],
+  [
+    "availability",
+    "availab look seek search opportunit permanent contract apprentice hire hiring recruit when start join",
+  ],
+  [
+    "mobility",
+    "where mobil move relocat city region place locat live based france europe abroad international remote " +
+      "travel country paris lyon marseille toulouse lille bordeaux nantes strasbourg germany belgium " +
+      "switzerland spain luxembourg",
+  ],
+  ["education", "education degree diploma school stud universit master bachelor engineer certif"],
+  [
+    "experience",
+    "experien background intern internship company companies job career worked employ cv",
+  ],
+  ["projects", "project portfolio github repo built made demo"],
+  ["skills", "skill techno tech stack language tool know master expertise good"],
+  ["about", "who about introduc profile summary tell describe"],
+  ["greet", "hello hi hey good morning evening"],
+  ["thanks", "thank thanks thx"],
+];
+
 const CATEGORY_WORDS: [ProjectCategory, string][] = [
-  ["ai-ml", "ia ml machine learning intelligence artificiel deep llm modele neuron"],
+  [
+    "ai-ml",
+    "ia ai ml machine learning intelligence artificial artificiel deep llm model neural neuron",
+  ],
   ["data", "data donnee analys analyt dashboard pipeline bi"],
-  ["dev", "dev develop web full backend frontend appli logiciel"],
+  ["dev", "dev develop web full backend frontend appli logiciel software"],
 ];
 
 const words = (list: string) => list.split(" ");
-const INTENTS = INTENT_WORDS.map(([intent, list]) => [intent, words(list)] as const);
 const CATEGORIES = CATEGORY_WORDS.map(([cat, list]) => [cat, words(list)] as const);
 
-const CATEGORY_LABEL: Record<ProjectCategory, string> = {
-  dev: "Dev",
-  data: "Data",
-  "ai-ml": "IA / ML",
-};
 const SKILL_GROUP: Record<ProjectCategory, string> = {
   dev: "Dev",
   data: "Data",
   "ai-ml": "AI & ML",
 };
 
-const TITLE_STOPWORDS = new Set(words("projet project application test detection prediction"));
-const DESC_STOPWORDS = new Set(words("application projet plateforme partir chaque"));
+const TITLE_STOPWORDS = new Set(
+  words(
+    "projet project application test detection prediction haute high disponibilite availability",
+  ),
+);
+const DESC_STOPWORDS = new Set(
+  words("application projet plateforme partir chaque platform through"),
+);
 const COMPANY_STOPWORDS = new Set(words("com des les solutions"));
 
 const BOT_BUBBLE =
@@ -161,11 +188,23 @@ function list(items: string[]): string {
 }
 
 export function createResponder(kb: ChatbotKnowledge): (question: string) => Answer {
-  const { profile, experiences, projects, skills, education } = kb;
+  const { lang, profile, experiences, projects, skills, education } = kb;
+  const say = (en: string, fr: string) => (lang === "fr" ? fr : en);
+  const intents = (lang === "fr" ? INTENT_WORDS_FR : INTENT_WORDS_EN).map(
+    ([intent, list]) => [intent, words(list)] as const,
+  );
+  const categoryLabel: Record<ProjectCategory, string> = {
+    dev: "Dev",
+    data: "Data",
+    "ai-ml": say("AI / ML", "IA / ML"),
+  };
   const name = esc(profile.name);
   const ofName = /^[aeiouyhéèê]/i.test(profile.name) ? `d'${name}` : `de ${name}`;
   const emailLink = link(`mailto:${profile.email}`, profile.email);
-  const contactLine = `<p>Pour aller plus loin : ${emailLink} ou ${link(profile.linkedin, "LinkedIn", true)}.</p>`;
+  const contactLine = say(
+    `<p>To go further: ${emailLink} or ${link(profile.linkedin, "LinkedIn", true)}.</p>`,
+    `<p>Pour aller plus loin : ${emailLink} ou ${link(profile.linkedin, "LinkedIn", true)}.</p>`,
+  );
 
   const techs = buildTechIndex();
 
@@ -203,18 +242,18 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
 
   function scoreIntents(tokens: string[]): Map<Intent, number> {
     const scores = new Map<Intent, number>();
-    for (const [intent, stems] of INTENTS) {
+    for (const [intent, stems] of intents) {
       const score = tokens.filter((t) => stems.some((s) => matchesStem(t, s))).length;
       if (score) scores.set(intent, score);
     }
-    if (tokens[0] === "ou") scores.set("mobility", (scores.get("mobility") ?? 0) + 1);
+    if (tokens[0] === say("where", "ou")) scores.set("mobility", (scores.get("mobility") ?? 0) + 1);
     return scores;
   }
 
   function bestIntent(scores: Map<Intent, number>, exclude: Intent[]): Intent | undefined {
     let best: Intent | undefined;
     let bestScore = 0;
-    for (const [intent] of INTENTS) {
+    for (const [intent] of intents) {
       const score = scores.get(intent) ?? 0;
       if (!exclude.includes(intent) && score > bestScore) {
         best = intent;
@@ -280,24 +319,39 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
   }
 
   function aboutAnswer(): string {
-    return `<p><strong>${name}</strong> est ${esc(profile.title)}.</p><p>${esc(profile.tagline)}</p>`;
+    return say(
+      `<p><strong>${name}</strong> is a ${esc(profile.title)}.</p><p>${esc(profile.tagline)}</p>`,
+      `<p><strong>${name}</strong> est ${esc(profile.title)}.</p><p>${esc(profile.tagline)}</p>`,
+    );
   }
 
   function availabilityAnswer(): string {
-    return `<p>${name} recherche : <strong>${esc(profile.availability)}</strong>.</p><p>Mobilité : ${esc(profile.mobility)}.</p>${contactLine}`;
+    return say(
+      `<p>${name} is looking for: <strong>${esc(profile.availability)}</strong>.</p><p>Mobility: ${esc(profile.mobility)}.</p>${contactLine}`,
+      `<p>${name} recherche : <strong>${esc(profile.availability)}</strong>.</p><p>Mobilité : ${esc(profile.mobility)}.</p>${contactLine}`,
+    );
   }
 
   function mobilityAnswer(): string {
-    return `<p><strong>${esc(profile.mobility)}</strong>.</p><p>${name} peut rejoindre une équipe partout en France et reste ouvert aux opportunités ailleurs en Europe.</p>${contactLine}`;
+    return say(
+      `<p><strong>${esc(profile.mobility)}</strong>.</p><p>${name} can join a team anywhere in France and is open to opportunities elsewhere in Europe.</p>${contactLine}`,
+      `<p><strong>${esc(profile.mobility)}</strong>.</p><p>${name} peut rejoindre une équipe partout en France et reste ouvert aux opportunités ailleurs en Europe.</p>${contactLine}`,
+    );
   }
 
   function contactAnswer(): string {
-    return `<p>Le plus simple : un email à ${emailLink} ou un message sur ${link(profile.linkedin, "LinkedIn", true)}.</p><p>Son code est aussi sur ${link(profile.github, "GitHub", true)}.</p>`;
+    return say(
+      `<p>The easiest way: an email to ${emailLink} or a message on ${link(profile.linkedin, "LinkedIn", true)}.</p><p>His code is also on ${link(profile.github, "GitHub", true)}.</p>`,
+      `<p>Le plus simple : un email à ${emailLink} ou un message sur ${link(profile.linkedin, "LinkedIn", true)}.</p><p>Son code est aussi sur ${link(profile.github, "GitHub", true)}.</p>`,
+    );
   }
 
   function educationAnswer(): string {
     if (!education.length) {
-      return `<p>Les informations sur la formation ${ofName} ne sont pas encore en ligne.</p><p>Vous pouvez les lui demander directement : ${emailLink}.</p>`;
+      return say(
+        `<p>Information about ${name}'s education is not online yet.</p><p>You can ask him directly: ${emailLink}.</p>`,
+        `<p>Les informations sur la formation ${ofName} ne sont pas encore en ligne.</p><p>Vous pouvez les lui demander directement : ${emailLink}.</p>`,
+      );
     }
     return list(
       education.map(
@@ -312,15 +366,21 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
       (e) =>
         `<strong>${esc(e.role)}</strong> — ${esc(e.company)} (${esc(e.startDate)} – ${esc(e.endDate)})`,
     );
-    return `<p>${name} compte ${experiences.length} expériences professionnelles, de la plus récente à la plus ancienne :</p>${list(items)}<p>Demandez-moi le détail d'une expérience, par exemple « Et chez CGI ? ».</p>`;
+    return say(
+      `<p>${name} has ${experiences.length} professional experiences, from the most recent to the oldest:</p>${list(items)}<p>Ask me for details about one of them, for example "What about ALTEN?".</p>`,
+      `<p>${name} compte ${experiences.length} expériences professionnelles, de la plus récente à la plus ancienne :</p>${list(items)}<p>Demandez-moi le détail d'une expérience, par exemple « Et chez CGI ? ».</p>`,
+    );
   }
 
   function experienceDetail(e: Experience): string {
     const techLine = e.technologies.length
-      ? `<p>Technologies : ${esc(e.technologies.join(", "))}.</p>`
+      ? say(
+          `<p>Technologies: ${esc(e.technologies.join(", "))}.</p>`,
+          `<p>Technologies : ${esc(e.technologies.join(", "))}.</p>`,
+        )
       : "";
     const noteLine = e.note ? `<p>${esc(e.note)}.</p>` : "";
-    return `<p><strong>${esc(e.role)}</strong> chez <strong>${esc(e.company)}</strong> (${esc(e.startDate)} – ${esc(e.endDate)})</p>${e.achievements.length ? list(e.achievements.map(esc)) : ""}${techLine}${noteLine}`;
+    return `<p><strong>${esc(e.role)}</strong> ${say("at", "chez")} <strong>${esc(e.company)}</strong> (${esc(e.startDate)} – ${esc(e.endDate)})</p>${e.achievements.length ? list(e.achievements.map(esc)) : ""}${techLine}${noteLine}`;
   }
 
   function projectLinks(items: Project[], max = 6): string {
@@ -329,29 +389,42 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
       .map((p) => `${link(p.githubUrl, p.title, true)} — ${esc(short(p.description))}`);
     const rest = items.length - max;
     const more =
-      rest > 0 ? `<p>…et ${rest} autres dans la ${link("#projets", "section Projets")}.</p>` : "";
+      rest > 0
+        ? say(
+            `<p>…and ${rest} more in the ${link("#projets", "Projects section")}.</p>`,
+            `<p>…et ${rest} autres dans la ${link("#projets", "section Projets")}.</p>`,
+          )
+        : "";
     return `${list(shown)}${more}`;
   }
 
   function projectsAnswer(cats: ProjectCategory[]): string {
     const items = cats.length ? projects.filter((p) => cats.includes(p.category)) : projects;
-    const label = cats.map((c) => CATEGORY_LABEL[c]).join(" et ");
+    const label = cats.map((c) => categoryLabel[c]).join(say(" and ", " et "));
     const intro = cats.length
-      ? `<p>Projets ${esc(label)} ${ofName} :</p>`
-      : `<p>${name} a publié ${projects.length} projets sur GitHub. Les principaux :</p>`;
+      ? say(`<p>${name}'s ${esc(label)} projects:</p>`, `<p>Projets ${esc(label)} ${ofName} :</p>`)
+      : say(
+          `<p>${name} has published ${projects.length} projects on GitHub. The main ones:</p>`,
+          `<p>${name} a publié ${projects.length} projets sur GitHub. Les principaux :</p>`,
+        );
     return `${intro}${projectLinks(items)}`;
   }
 
   function projectDetail(p: Project): string {
-    const demo = p.demoUrl ? `<p>${link(p.demoUrl, "Voir la démo", true)}</p>` : "";
-    return `<p>${link(p.githubUrl, p.title, true)} (${CATEGORY_LABEL[p.category]})</p><p>${esc(p.description)}</p><p>Technologies : ${esc(p.technologies.join(", "))}.</p>${demo}`;
+    const demo = p.demoUrl
+      ? `<p>${link(p.demoUrl, say("See the demo", "Voir la démo"), true)}</p>`
+      : "";
+    return `<p>${link(p.githubUrl, p.title, true)} (${categoryLabel[p.category]})</p><p>${esc(p.description)}</p><p>${say("Technologies:", "Technologies :")} ${esc(p.technologies.join(", "))}.</p>${demo}`;
   }
 
   function skillsAnswer(): string {
     const items = skills.map(
-      (g) => `<strong>${esc(g.category)}</strong> : ${esc(g.skills.join(", "))}`,
+      (g) => `<strong>${esc(g.category)}</strong>${say(":", " :")} ${esc(g.skills.join(", "))}`,
     );
-    return `<p>${name} maîtrise notamment :</p>${list(items)}`;
+    return say(
+      `<p>${name}'s main skills:</p>${list(items)}`,
+      `<p>${name} maîtrise notamment :</p>${list(items)}`,
+    );
   }
 
   function categoryAnswer(cats: ProjectCategory[]): string {
@@ -359,9 +432,19 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
       .map((cat) => {
         const group = skills.find((g) => g.category === SKILL_GROUP[cat]);
         const items = projects.filter((p) => p.category === cat);
-        const skillLine = group ? `<p>Compétences : ${esc(group.skills.join(", "))}.</p>` : "";
-        const projectPart = items.length ? `<p>Projets :</p>${projectLinks(items, 4)}` : "";
-        return `<p>Côté <strong>${CATEGORY_LABEL[cat]}</strong> :</p>${skillLine}${projectPart}`;
+        const skillLine = group
+          ? say(
+              `<p>Skills: ${esc(group.skills.join(", "))}.</p>`,
+              `<p>Compétences : ${esc(group.skills.join(", "))}.</p>`,
+            )
+          : "";
+        const projectPart = items.length
+          ? say(
+              `<p>Projects:</p>${projectLinks(items, 4)}`,
+              `<p>Projets :</p>${projectLinks(items, 4)}`,
+            )
+          : "";
+        return `<p>${say("In", "Côté")} <strong>${categoryLabel[cat]}</strong>${say(":", " :")}</p>${skillLine}${projectPart}`;
       })
       .join("");
   }
@@ -377,24 +460,44 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
     const label = `<strong>${esc(tech.name)}</strong>`;
     const parts = [
       groups.length
-        ? `<p>Oui, ${label} fait partie des compétences ${ofName} (${esc(groups.map((g) => g.category).join(", "))}).</p>`
-        : `<p>Oui, ${name} a déjà travaillé avec ${label}.</p>`,
+        ? say(
+            `<p>Yes, ${label} is one of ${name}'s skills (${esc(groups.map((g) => g.category).join(", "))}).</p>`,
+            `<p>Oui, ${label} fait partie des compétences ${ofName} (${esc(groups.map((g) => g.category).join(", "))}).</p>`,
+          )
+        : say(
+            `<p>Yes, ${name} has already worked with ${label}.</p>`,
+            `<p>Oui, ${name} a déjà travaillé avec ${label}.</p>`,
+          ),
     ];
     if (usedIn.length)
       parts.push(
-        `<p>Projets : ${usedIn.map((p) => link(p.githubUrl, p.title, true)).join(", ")}.</p>`,
+        say(
+          `<p>Projects: ${usedIn.map((p) => link(p.githubUrl, p.title, true)).join(", ")}.</p>`,
+          `<p>Projets : ${usedIn.map((p) => link(p.githubUrl, p.title, true)).join(", ")}.</p>`,
+        ),
       );
     if (companies.length)
-      parts.push(`<p>En entreprise : ${esc(companies.map((e) => e.company).join(", "))}.</p>`);
+      parts.push(
+        say(
+          `<p>At work: ${esc(companies.map((e) => e.company).join(", "))}.</p>`,
+          `<p>En entreprise : ${esc(companies.map((e) => e.company).join(", "))}.</p>`,
+        ),
+      );
     return parts.join("");
   }
 
   function greetAnswer(): string {
-    return `<p>Bonjour ! Que souhaitez-vous savoir sur ${name} ? Son parcours, ses projets, ses compétences ou sa disponibilité : choisissez une suggestion ou posez votre question.</p>`;
+    return say(
+      `<p>Hello! What would you like to know about ${name}? His experience, projects, skills or availability: pick a suggestion or ask your question.</p>`,
+      `<p>Bonjour ! Que souhaitez-vous savoir sur ${name} ? Son parcours, ses projets, ses compétences ou sa disponibilité : choisissez une suggestion ou posez votre question.</p>`,
+    );
   }
 
   function fallbackAnswer(): string {
-    return `<p>Je n'ai pas bien compris. Je suis un assistant simple qui répond à partir du contenu de ce site : essayez une des suggestions ci-dessous.</p><p>Pour toute autre question, écrivez à ${name} : ${emailLink}.</p>`;
+    return say(
+      `<p>I didn't quite understand. I'm a simple assistant that answers from the content of this site: try one of the suggestions below.</p><p>For any other question, write to ${name}: ${emailLink}.</p>`,
+      `<p>Je n'ai pas bien compris. Je suis un assistant simple qui répond à partir du contenu de ce site : essayez une des suggestions ci-dessous.</p><p>Pour toute autre question, écrivez à ${name} : ${emailLink}.</p>`,
+    );
   }
 
   return function respond(question: string): Answer {
@@ -445,7 +548,10 @@ export function createResponder(kb: ChatbotKnowledge): (question: string) => Ans
     if (scores.has("thanks")) {
       return {
         intent: "thanks",
-        html: `<p>Avec plaisir ! Une autre question ? Vous pouvez aussi écrire directement à ${name} : ${emailLink}.</p>`,
+        html: say(
+          `<p>You're welcome! Any other question? You can also write directly to ${name}: ${emailLink}.</p>`,
+          `<p>Avec plaisir ! Une autre question ? Vous pouvez aussi écrire directement à ${name} : ${emailLink}.</p>`,
+        ),
       };
     }
     return { intent: "fallback", html: fallbackAnswer() };
@@ -525,7 +631,7 @@ export function initChatbot(): void {
   function setOpen(open: boolean): void {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Fermer l'assistant" : "Ouvrir l'assistant");
+    toggle.setAttribute("aria-label", toggle.dataset[open ? "labelClose" : "labelOpen"]!);
     iconOpen.classList.toggle("hidden", open);
     iconClose.classList.toggle("hidden", !open);
     if (!open) return;

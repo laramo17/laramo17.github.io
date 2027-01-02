@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css";
-import { profile } from "../data/profile";
+import { getContent } from "../data/content";
 import { analytics } from "../data/analytics";
+
+const { lang, profile } = getContent(Astro.currentLocale);
 
 interface Props {
   title?: string;
@@ -14,12 +16,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" hreflang="en" href={new URL("/", Astro.site)} />
+    <link rel="alternate" hreflang="fr" href={new URL("/fr/", Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site)} />
 
     <title>{title}</title>
     <meta name="description" content={description} />

@@ -1,7 +1,9 @@
 ---
 import Icon from "./Icon.astro";
 import SectionTitle from "./SectionTitle.astro";
-import { skills } from "../data/skills";
+import { getContent } from "../data/content";
+
+const { skills, t } = getContent(Astro.currentLocale);
 
 type IconName = "code" | "database" | "brain" | "wrench";
 
@@ -30,7 +32,7 @@ const styles: Record<
     from: "#6366f1",
     to: "#a855f7",
   },
-  Outils: {
+  Tools: {
     icon: "wrench",
     tile: "bg-slate-100 text-slate-700",
     chip: "bg-slate-50 text-slate-700 ring-slate-200",
@@ -39,12 +41,13 @@ const styles: Record<
   },
 };
 
-const fallback = styles.Outils;
+// « Tools » en anglais, « Outils » en français
+const fallback = styles.Tools;
 ---
 
 <section id="competences" class="py-20 sm:py-28">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <SectionTitle eyebrow="Compétences" title="Ma boîte à outils" />
+    <SectionTitle eyebrow={t.skills.eyebrow} title={t.skills.title} />
 
     <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
       {skills.map((group) => {

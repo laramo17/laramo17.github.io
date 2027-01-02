@@ -1,31 +1,33 @@
-export interface Profile {
+import type { Lang, Localized, Text } from "../i18n";
+
+export interface ProfileData {
   name: string;
-  title: string;
-  tagline: string;
-  availability: string;
-  mobility: string;
+  title: Text;
+  tagline: Text;
+  availability: Text;
+  mobility: Text;
   email: string;
   linkedin: string;
   github: string;
 }
 
-export interface Experience {
-  role: string;
-  company: string;
-  location?: string;
-  startDate: string;
-  endDate: string;
-  description: string;
-  achievements: string[];
+export interface ExperienceData {
+  role: Text;
+  company: Text;
+  location?: Text;
+  startDate: Text;
+  endDate: Text;
+  description: Text;
+  achievements: Text[];
   technologies: string[];
-  note?: string;
+  note?: Text;
 }
 
 export type ProjectCategory = "dev" | "data" | "ai-ml";
 
-export interface Project {
-  title: string;
-  description: string;
+export interface ProjectData {
+  title: Text;
+  description: Text;
   category: ProjectCategory;
   technologies: string[];
   githubUrl: string;
@@ -34,26 +36,28 @@ export interface Project {
   featured: boolean;
 }
 
-export interface SkillGroup {
-  category: string;
-  skills: string[];
+export interface SkillGroupData {
+  category: Text;
+  skills: Text[];
 }
 
-export interface Education {
-  degree: string;
+export interface EducationData {
+  degree: Text;
   institution: string;
-  startDate: string;
-  endDate: string;
-  description?: string;
+  startDate: Text;
+  endDate: Text;
+  description?: Text;
 }
 
-export interface ChatbotConfig {
-  name: string;
-  welcome: string;
-  suggestions: string[];
-}
+// Versions dans une seule langue, utilisées par les composants
+export type Profile = Localized<ProfileData>;
+export type Experience = Localized<ExperienceData>;
+export type Project = Localized<ProjectData>;
+export type SkillGroup = Localized<SkillGroupData>;
+export type Education = Localized<EducationData>;
 
 export interface ChatbotKnowledge {
+  lang: Lang;
   profile: Profile;
   experiences: Experience[];
   projects: Project[];

@@ -1,13 +1,15 @@
 ---
 import ProjectCard from "./ProjectCard.astro";
 import SectionTitle from "./SectionTitle.astro";
-import { projects } from "../data/projects";
+import { getContent } from "../data/content";
 import type { ProjectCategory } from "../data/types";
+
+const { projects, t } = getContent(Astro.currentLocale);
 
 const sorted = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured));
 
 const filters: { key: ProjectCategory | "all"; label: string }[] = [
-  { key: "all", label: "Tous" },
+  { key: "all", label: t.projects.all },
   { key: "dev", label: "Dev" },
   { key: "data", label: "Data" },
   { key: "ai-ml", label: "AI & ML" },
@@ -24,16 +26,16 @@ const counts: Record<string, number> = {
 <section id="projets" class="py-20 sm:py-28 bg-[var(--color-bg-alt)]">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <SectionTitle
-      eyebrow="Projets"
-      title="Ce que j'ai construit"
-      subtitle="Chaque carte ouvre le dépôt GitHub correspondant."
+      eyebrow={t.projects.eyebrow}
+      title={t.projects.title}
+      subtitle={t.projects.subtitle}
     />
 
     <div
       id="project-filters"
       class="reveal mt-10 inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-[var(--color-border)] bg-white p-1.5 shadow-sm"
       role="tablist"
-      aria-label="Filtrer les projets par catégorie"
+      aria-label={t.projects.filterLabel}
     >
       {filters.map((f, i) => (
         <button

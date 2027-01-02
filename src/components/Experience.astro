@@ -1,12 +1,13 @@
 ---
 import SectionTitle from "./SectionTitle.astro";
-import { experiences } from "../data/experience";
-import { education } from "../data/education";
+import { getContent } from "../data/content";
+
+const { experiences, education, t } = getContent(Astro.currentLocale);
 ---
 
 <section id="parcours" class="py-20 sm:py-28">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <SectionTitle eyebrow="Parcours" title="Expériences professionnelles" />
+    <SectionTitle eyebrow={t.experience.eyebrow} title={t.experience.title} />
 
     <ol class="relative mt-14 space-y-8 pl-8 sm:pl-10">
       <span
@@ -72,7 +73,7 @@ import { education } from "../data/education";
 
     {education.length > 0 && (
       <div class="reveal mt-20">
-        <h3 class="text-2xl font-bold text-[var(--color-text)]">Formation & certifications</h3>
+        <h3 class="text-2xl font-bold text-[var(--color-text)]">{t.experience.education}</h3>
         <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {education.map((edu) => (
             <div class="card-glow rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm">

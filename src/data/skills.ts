@@ -1,6 +1,6 @@
-import type { SkillGroup } from "./types";
+import type { SkillGroupData } from "./types";
 
-export const skills: SkillGroup[] = [
+export const skills: SkillGroupData[] = [
   {
     category: "Dev",
     skills: [
@@ -33,13 +33,13 @@ export const skills: SkillGroup[] = [
   {
     category: "AI & ML",
     skills: [
-      "Déploiement de modèles LLM (Ollama, vLLM)",
-      "Intégration IA dans applications",
-      "Automatisation intelligente (n8n)",
+      { en: "LLM deployment (Ollama, vLLM)", fr: "Déploiement de modèles LLM (Ollama, vLLM)" },
+      { en: "AI integration in applications", fr: "Intégration IA dans applications" },
+      { en: "Intelligent automation (n8n)", fr: "Automatisation intelligente (n8n)" },
     ],
   },
   {
-    category: "Outils",
+    category: { en: "Tools", fr: "Outils" },
     skills: [
       "Docker",
       "Kubernetes",
@@ -50,7 +50,7 @@ export const skills: SkillGroup[] = [
       "CI/CD",
       "Wireshark",
       "Cisco Packet Tracer",
-      "Intégration IA & API",
+      { en: "AI & API integration", fr: "Intégration IA & API" },
     ],
   },
 ];

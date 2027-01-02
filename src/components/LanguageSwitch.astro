@@ -1,0 +1,39 @@
+---
+import { getContent } from "../data/content";
+
+const { lang, t } = getContent(Astro.currentLocale);
+const languages = [
+  { code: "en", label: "English", href: "/" },
+  { code: "fr", label: "Français", href: "/fr/" },
+] as const;
+---
+
+<nav class="flex items-center gap-2" aria-label={t.nav.language}>
+  {languages.map(({ code, label, href }) => (
+    <a
+      href={href}
+      lang={code}
+      hreflang={code}
+      title={label}
+      aria-label={label}
+      aria-current={lang === code ? "true" : undefined}
+      class="block overflow-hidden rounded-[3px] opacity-50 ring-1 ring-slate-300 transition hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--color-primary)] aria-[current=true]:ring-offset-2"
+    >
+      {code === "fr" ? (
+        <svg viewBox="0 0 30 20" class="h-5 w-[30px]" aria-hidden="true">
+          <path fill="#fff" d="M0 0h30v20H0z" />
+          <path fill="#000091" d="M0 0h10v20H0z" />
+          <path fill="#e1000f" d="M20 0h10v20H20z" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 60 40" class="h-5 w-[30px]" aria-hidden="true">
+          <path fill="#012169" d="M0 0h60v40H0z" />
+          <path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40" />
+          <path stroke="#c8102e" stroke-width="3" d="m0 0 60 40M60 0 0 40" />
+          <path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60" />
+          <path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60" />
+        </svg>
+      )}
+    </a>
+  ))}
+</nav>

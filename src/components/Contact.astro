@@ -1,7 +1,9 @@
 ---
 import Icon from "./Icon.astro";
 import SectionTitle from "./SectionTitle.astro";
-import { profile } from "../data/profile";
+import { getContent } from "../data/content";
+
+const { profile, t } = getContent(Astro.currentLocale);
 
 const links = [
   { href: `mailto:${profile.email}`, icon: "mail" as const, label: profile.email, external: false },
@@ -20,9 +22,9 @@ const links = [
 
   <div class="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
     <SectionTitle
-      eyebrow="Contact"
-      title="Et si on construisait la suite ensemble ?"
-      subtitle="Vous proposez une opportunité en Dev, Data ou IA / ML, partout en France ou en Europe ? Parlons-en."
+      eyebrow={t.nav.contact}
+      title={t.contact.title}
+      subtitle={t.contact.subtitle}
       dark
       center
     />
